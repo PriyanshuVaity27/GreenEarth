@@ -1,58 +1,19 @@
+// client/src/App.jsx
 import React from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
-import { useAuth } from './context/AuthContext';
-
-// Pages
-import Login from './pages/Login';
-import AdminDashboard from './pages/admin/AdminDashboard';
-import EmployeeDashboard from './pages/employee/EmployeeDashboard';
-
-// Layouts
-import AppLayout from './components/layout/AppLayout';
-
-// Private Route Component
-import PrivateRoute from './routes/PrivateRoute';
+import AppRouter from './routes';
+import { useAuth } from './context/AuthContext'; 
+import { BrowserRouter } from 'react-router-dom';
+// NOTE: AppLayout import is moved to PrivateRoute, so it's not needed here.
 
 function App() {
+  // We no longer need the explicit isAuthenticated check here, 
+  // as the AppRouter handles the redirect logic via PrivateRoute/Navigate.
+  
   return (
-    <Routes>
-      {/* Public Routes */}
-      <Route path="/login" element={<Login />} />
-      
-      {/* Admin Routes */}
-      <Route
-        path="/admin/*"
-        element={
-          <PrivateRoute allowedRoles={['admin']}>
-            <AppLayout>
-              <Routes>
-                <Route path="dashboard" element={<AdminDashboard />} />
-                {/* Add more admin routes here */}
-              </Routes>
-            </AppLayout>
-          </PrivateRoute>
-        }
-      />
-      
-      {/* Employee Routes */}
-      <Route
-        path="/employee/*"
-        element={
-          <PrivateRoute allowedRoles={['employee']}>
-            <AppLayout>
-              <Routes>
-                <Route path="dashboard" element={<EmployeeDashboard />} />
-                {/* Add more employee routes here */}
-              </Routes>
-            </AppLayout>
-          </PrivateRoute>
-        }
-      />
-      
-      {/* Default Redirect */}
-      <Route path="/" element={<Navigate to="/login" replace />} />
-      <Route path="*" element={<Navigate to="/login" replace />} />
-    </Routes>
+    // The AppRouter component contains all Routes, including the public /login route
+    <BrowserRouter>// and the private, role-based routes wrapped in the AppLayout.
+    <AppRouter />
+    </BrowserRouter>
   );
 }
 

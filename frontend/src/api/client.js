@@ -1,20 +1,21 @@
+// client/src/api/client.js
 import axios from 'axios';
+import { AUTH_TOKEN_KEY } from '../lib/constants';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
-
-export const apiClient = axios.create({
-  baseURL: API_BASE_URL,
+// Create a custom Axios instance
+const apiClient = axios.create({
+  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api',
   headers: {
     'Content-Type': 'application/json',
   },
 });
 
-// Request interceptor - Add auth token
+// Request Interceptor: Attach the Authorization header
 apiClient.interceptors.request.use(
   (config) => {
-    const user = JSON.parse(localStorage.getItem('user') || '{}');
-    if (user.token) {
-      config.headers.Authorization = `Bearer ${user.token}`;
+    const token = localStorage.getItem(AUTH_TOKEN_KEY);
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
     }
     return config;
   },
@@ -23,15 +24,19 @@ apiClient.interceptors.request.use(
   }
 );
 
-// Response interceptor - Handle errors
+// Response Interceptor: Handle token expiration/401 errors globally
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
-      // Unauthorized - clear storage and redirect to login
-      localStorage.removeItem('user');
-      window.location.href = '/login';
+    if (error.response && error.response.status === 401) {
+      // Token expired or invalid. Clear storage and redirect to login
+      localStorage.removeItem(AUTH_TOKEN_KEY);
+      // NOTE: In a real app, you'd trigger a context function to redirect
+      console.error("Authentication failed or token expired. Logging out.");
+      // window.location.href = '/login'; 
     }
     return Promise.reject(error);
   }
 );
+
+export default apiClient;
